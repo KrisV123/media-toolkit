@@ -1,7 +1,7 @@
 from yt_dlp.utils import Popen as YtPopen #type:ignore
 
 from contextvars import ContextVar
-from .services.youtube_base import YoutubeBase
+from .services.yt_dlp_base import YoutubeBase
 
 _CURRENT_DOWNLOAD: ContextVar[YoutubeBase | None] = ContextVar('process_inst', default=None)
 _DEFAULT_INIT = YtPopen.__init__

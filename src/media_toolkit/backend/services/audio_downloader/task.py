@@ -1,5 +1,5 @@
 from media_toolkit.type import DownloadInfo
-from media_toolkit.backend.services.youtube_base import YoutubeBaseTask
+from media_toolkit.backend.services.yt_dlp_base import YoutubeBaseTask
 from media_toolkit.backend.services.type import FALLBACK_ABR_TOLERANCE
 
 from .service import AudioDownloader
@@ -16,7 +16,9 @@ class AudioDownloaderTask(YoutubeBaseTask[AudioDownloader]):
             return None
 
         misses = []
-        if video_data.abr is not None:
+        if video_data.abr is None:
+            misses.append(f'bitrate unknown')
+        else:
             abr_over_range = abs(video_data.abr - audio_quality) > FALLBACK_ABR_TOLERANCE
             if abr_over_range:
                 misses.append(f'{round(video_data.abr, 1)} kbps')
