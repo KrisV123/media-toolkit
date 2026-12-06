@@ -15,8 +15,9 @@ InputEntry Input {
 
 InputEntry Button {
     dock: right;
-    border: round $accent;
-    background: $background;
+    border: inner $accent;
+    background: $accent;
+    color: black
 }
 
 InputFormats {
@@ -49,5 +50,5 @@ ExtraInputSettings Button{
 }
 
 .SelectedButton {
-    color: red;
+    color: $accent;
 }
