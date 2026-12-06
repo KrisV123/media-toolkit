@@ -27,18 +27,18 @@ windows TUI app for downloading video and audio content from multiple web pages 
 
 ## Installation
 
-UV pathon is required to compile the app. Rest is automated.
+UV is required to compile the app. Rest is automated.
 
 In root folder, firstly we need to download dependencies with
 
 - uv run scripts/setup.py
 
-This command will download python dependencies and vendor folder with ffmpeg and Deno JS runtime.
+This command will download python dependencies and also vendor folder with ffmpeg and Deno JS runtime.
 Than we have to run
 
 - uv run python -m nuitka src/media_toolkit
 
-to compile app with Nuitka python compiler into executable. Compilation will take some time mainly due to comiling yt_dlp library. After compilation, exe file will be located in build folder.
+to compile app with Nuitka python compiler into executable. Compilation will take some time mainly due to compiling yt_dlp library. After compilation, exe file will be located in build folder.
 
 In case to run app with interpreter can be used also in root folder
 
