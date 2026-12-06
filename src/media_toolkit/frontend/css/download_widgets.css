@@ -60,7 +60,8 @@ PlaylistCatalog {
     margin: 1 1
 }
 
-ErrorWidget {
-    padding: 1 2;
-    border: round $accent
+.error-label {
+    width: 100%;
+    height: auto;
+    text_wrap: wrap
 }

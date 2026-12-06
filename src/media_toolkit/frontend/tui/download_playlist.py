@@ -152,5 +152,10 @@ class DownloadPlaylistWidget(DownloadItem[TaskSupportsCollection]):
         self.query_one(PlaylistCatalog).sync_timer()
         status = self.backend_task.status
         if status == TaskState.FAIL:
-            self.mount(Label(str(self.backend_task.fail), markup=False))
+            error_label = Label(
+                str(self.backend_task.fail),
+                classes="error-label",
+                markup=False
+            )
+            self.mount(error_label)
             self.query_one(ProgressButtons).set_error_state_buttons()
