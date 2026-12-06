@@ -1,10 +1,10 @@
 from media_toolkit.type import DownloadInfo
-from media_toolkit.backend.services.yt_dlp_base import YoutubeBaseTask
+from media_toolkit.backend.services.yt_dlp_base import YtDlpBaseTask
 from media_toolkit.backend.services.type import FALLBACK_ABR_TOLERANCE
 
 from .service import AudioDownloader
 
-class AudioDownloaderTask(YoutubeBaseTask[AudioDownloader]):
+class AudioDownloaderTask(YtDlpBaseTask[AudioDownloader]):
     def __init__(self, download_info: DownloadInfo, id: int):
         super().__init__(download_info, id, AudioDownloader)
 

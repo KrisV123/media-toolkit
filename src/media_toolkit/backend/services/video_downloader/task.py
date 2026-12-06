@@ -1,9 +1,9 @@
 from media_toolkit.type import DownloadInfo
 from .service import VideoDownloader
-from media_toolkit.backend.services.yt_dlp_base import YoutubeBaseTask
+from media_toolkit.backend.services.yt_dlp_base import YtDlpBaseTask
 from media_toolkit.backend.services.type import FALLBACK_ABR_TOLERANCE
 
-class VideoDownloaderTask(YoutubeBaseTask[VideoDownloader]):
+class VideoDownloaderTask(YtDlpBaseTask[VideoDownloader]):
     def __init__(self, download_info: DownloadInfo, id: int):
         super().__init__(download_info, id, VideoDownloader)
         self._fallback: bool | None

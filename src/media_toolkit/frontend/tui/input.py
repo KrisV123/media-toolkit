@@ -184,7 +184,6 @@ class InputBar(Static):
         extra_input_settings = self.query_one(ExtraInputSettings)
         return DownloadInfo(
             link=input_entry.get_url_adress(),
-            widget_name=input_entry.get_url_adress(),
             format=input_formats.get_selected_format(),
             is_playlist=extra_input_settings.is_playlist(),
             audio_quality=extra_input_settings.get_audio_quality(),

@@ -21,7 +21,7 @@ class DownloadParams:
     height: int | None = None
 
 
-class YoutubeBase(ABC):
+class YtDlpBase(ABC):
     def __init__(self, download_info: DownloadInfo, id: int):
         self.url = download_info.link
         self.id = id

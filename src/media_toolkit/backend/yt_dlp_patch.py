@@ -1,9 +1,9 @@
 from yt_dlp.utils import Popen as YtPopen #type:ignore
 
 from contextvars import ContextVar
-from .services.yt_dlp_base import YoutubeBase
+from .services.yt_dlp_base import YtDlpBase
 
-_CURRENT_DOWNLOAD: ContextVar[YoutubeBase | None] = ContextVar('process_inst', default=None)
+_CURRENT_DOWNLOAD: ContextVar[YtDlpBase | None] = ContextVar('process_inst', default=None)
 _DEFAULT_INIT = YtPopen.__init__
 
 def _ctm_ytpopen_init(self: YtPopen, *args, **kwargs) -> None:
@@ -17,7 +17,7 @@ def _ctm_ytpopen_init(self: YtPopen, *args, **kwargs) -> None:
     if owner:
         _register_process(owner, self)
 
-def _register_process(owner: YoutubeBase, process: YtPopen) -> None:
+def _register_process(owner: YtDlpBase, process: YtPopen) -> None:
     with owner.lock:
         owner.ffmpeg_processes.add(process)
     if owner.stop_event:

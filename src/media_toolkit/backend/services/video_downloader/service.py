@@ -10,7 +10,7 @@ from collections.abc import Generator
 from copy import deepcopy
 
 from media_toolkit.type import DownloadInfo, FFMPEG_DIR, DENO_EXE
-from media_toolkit.backend.services.yt_dlp_base import YoutubeBase
+from media_toolkit.backend.services.yt_dlp_base import YtDlpBase
 from media_toolkit.backend.services.type import ROUND_ABR_TOLERANCE, YT_DLP_TUMBNAIL_SUPPORT
 from media_toolkit.backend.yt_dlp_patch import _CURRENT_DOWNLOAD
 
@@ -74,7 +74,7 @@ class CappedVideoConvertorPP(FFmpegVideoConvertorPP):
             yield from ('-b:a', f'{self._abr_cap}k')
 
 
-class VideoDownloader(YoutubeBase):
+class VideoDownloader(YtDlpBase):
     def __init__(self, download_info: DownloadInfo, id: int):
         super().__init__(download_info, id)
         self.audio_quality = download_info.audio_quality

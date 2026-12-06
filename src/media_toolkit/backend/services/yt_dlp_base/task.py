@@ -11,12 +11,12 @@ from media_toolkit.backend.event_bus import Events
 from media_toolkit.backend.task_base import Task, TaskState, TaskError
 from media_toolkit.backend.services.type import StoppedService
 
-from .service import YoutubeBase
+from .service import YtDlpBase
 
 import logging
 LOGGER = logging.getLogger(__name__)
 
-class YoutubeBaseTask[ServiceT: YoutubeBase](Task, TaskSupportsCollection):
+class YtDlpBaseTask[ServiceT: YtDlpBase](Task, TaskSupportsCollection):
     def __init__(self, download_info: DownloadInfo, id: int, service: type[ServiceT]):
         super().__init__(download_info, id)
         self._service = service(download_info, id)

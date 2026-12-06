@@ -126,8 +126,6 @@ class MainFrame(Static):
             return "Missing url link"
         elif not self.is_url(download_info.link):
             return "url link is not valid"
-        elif download_info.widget_name == "":
-            raise UIException("Missing widget name")
         elif download_info.format not in AUDIO_FORMATS | VIDEO_FORMATS:
             if download_info.format == "":
                 return "Format is not selected"

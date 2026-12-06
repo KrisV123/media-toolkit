@@ -1,4 +1,4 @@
-from .service import YoutubeBase
-from .task import YoutubeBaseTask
+from .service import YtDlpBase
+from .task import YtDlpBaseTask
 
-__all__ = ['YoutubeBase', 'YoutubeBaseTask']
+__all__ = ['YtDlpBase', 'YtDlpBaseTask']
