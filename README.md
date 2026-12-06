@@ -5,10 +5,9 @@ windows TUI app for downloading video and audio content from multiple web pages 
 ## Features
 
 - download audio and video content from web pages (that are supported in yt_dlp library)
-- donwloading and convertion runs locally on computer
+- donwloading and convertion runs locally
 - downloading task can be paused, resumed, stopped or restarted
-- if video is selected, audio kbps and height settings are taken in cocederation!
-- downloaded content will appear in download folder (folder will be called convertor_{task_id})
+- if video is selected, audio kbps and height settings are taken in cocederation at the same time!
 - 3 downloads can run at the same time, rest will be pending
 - if playlist is selected, mulitple videos from url will be downloaded (typically playlist or mix in YouTube) with UI element, that shows playlist content and state of every item
 
@@ -20,7 +19,8 @@ windows TUI app for downloading video and audio content from multiple web pages 
 4. select requested video quality in height (if not selected, best quality will be choosen)
 6. press convert or space button
 
-- app also supports keybindings that are show in footer of the app
+- downloaded content will appear in download folder (folder will be called convertor_{task_id})
+- app also supports keybindings, that are shown in footer of the app
 - if audio is downloaded, height setting is ignored
 
 ---
@@ -39,6 +39,10 @@ Than we have to run
 - uv run python -m nuitka src/media_toolkit
 
 to compile app with Nuitka python compiler into executable. Compilation will take some time mainly due to comiling yt_dlp library. After compilation, exe file will be located in build folder.
+
+In case to run app with interpreter can be used also in root folder
+
+- uv run media-toolkit
 
 ---
 
@@ -70,7 +74,7 @@ application use terminal to render UI components (mainly for estetics) written i
 
 ## Limitations
 
-- repository does not contain any tests. This projets is only side project and currently I don't want to spend way to much time on it
+- repository does not contain any tests. This is only side project and I want to focus on the other ones
 - ffmpeg conversion can sometimes takes longer especially in higher height settings
 - downloading from sites, that have content behind login gate can be rejected. This could be fixed by using cookies from browsers, however in case of portfolio project on interview, it looks to me less appropriate. It would also be less reliable (everyone use different brower, browsers encryption).
 - backend architecture is bit more complex than is should be, however it was designed in case of adding additional features like converting local files
