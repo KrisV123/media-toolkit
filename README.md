@@ -4,56 +4,56 @@ Media Toolkit is a Windows terminal-based application for downloading and conver
 
 ## Features
 
-- download audio and video content from web pages (that are supported in yt_dlp library)
-- downloading and convertion runs locally
-- downloading task can be paused, resumed, stopped or restarted
-- if video is selected, audio kbps and height settings are taken into concederation at the same time!
-(audio kbps applyes only on formats, which can set it directly)
-- 3 downloads can run at the same time, rest will be pending in queue
-- if playlist is selected, mulitple videos from url will be downloaded (typically playlist or mix in YouTube) with UI element, that shows playlist content and state of every item
+- Download audio and video content from web pages supported by the yt-dlp library
+- All downloading and conversion operations run locally
+- Downloading task can be paused, resumed, stopped, or restarted
+- If a video is selected, audio kbps and height settings are taken into consideration at the same time!
+(audio kbps applies only to formats, which can be set directly)
+- 3 downloads can run at the same time, the rest will be pending in the queue
+- If playlist is selected, multiple videos from the URL will be downloaded (typically a playlist or mix in YouTube) with a UI element, that shows the playlist content and state of every item
 
-Every downloading task have states, which are represented by emoji before the title.
+Every downloading task has states, which are represented by emojis before the title.
 
 1. 🟡 - Task is registered, but not ready and needs to be setupped
 2. ▶  - Task is ready and is waiting to be started
 3. ⌛ - Task is currently in process
-4. ✔  - Task successfuly finished
+4. ✔  - Task successfully finished
 5. ⏸️ - Task is paused
 6. ⏹️ - Task is cancelled
 7. ❌ - Task failed
 
-- in case, that quality settings could not be satisfied (video with specific quality does not exist), quality of downloaded video will be showen
+- in case that quality settings could not be satisfied (a video with specific quality does not exist), quality of the downloaded video will be shown.
 
 ## How to use
 
-1. Copy url adress into input
-2. Select requested output format
-3. Select requested audio quality in kbps (if not selected, best quality will be choosen)
-4. Select requested video quality in height (if not selected, best quality will be choosen)
+1. Copy the URL address into the input field
+2. Select the desired output format
+3. Select desired audio quality (kbps). If no quality is selected, the best available quality will be used
+4. Select requested video quality (height). If no quality is selected, the best available quality will be used
 5. Press the convert button or use the Space key
 
-- downloaded content will appear in download folder (folder will be called convertor_{task_id})
-- app also supports keybindings, that are shown in footer of the app
-- if audio format is downloaded, video quality setting is ignored
+- Downloaded content will be saved in a folder named convertor_{task_id} inside the download directory.
+- The app also supports keybindings, that are displayed in the footer
+- If audio format is selected, video quality setting is ignored
 
 ---
 
 ## Installation
 
-UV and python 3.14 is required to compile the app. Rest is automated.
+UV and Python 3.14 are required to compile the application. Everithing else is automated.
 
-Firstly we need to download dependencies with command in root folder
+First, download the dependencies by running the following command from the root directory:
 
 - uv run py -m scripts/setup.py
 
-This command will download python dependencies and also vendor folder with ffmpeg and Deno JS runtime.
-Than we have to run
+This command downloads the Python dependencies and also the vendor folder with FFmpeg and Deno JS runtime.
+Next, run:
 
 - uv run py -m nuitka src/media_toolkit
 
-to compile app with Nuitka python compiler into executable. Compilation will take some time mainly due to compiling yt_dlp library. After compilation, exe file will be located in build folder.
+This compiles the application into an executable using the Nuitka Python compiler. Compilation may take some time, mainly because of the yt-dlp library. Once compilation is complete, the executable will be located in the build folder.
 
-In case to run app with interpreter, you can used also in root folder
+Alternatively, you can run the application directly using the Python interpreter from the root directory:
 
 - uv run media-toolkit
 
@@ -61,10 +61,10 @@ In case to run app with interpreter, you can used also in root folder
 
 ## Architecture
 
-Application consists of multiple components separated in frontend and backend
+The application consists of multiple components divided into the frontend and backend:
 
-- *Frontend*: TUI, TUI elements interfaces
-- *Backend*: Service, Task, TaskManager, EventBus
+- *Frontend*: TUI and TUI elements interfaces
+- *Backend*: Service, Task, TaskManager and EventBus
 
 ![Architecture Diagram](docs/main_architecture.drawio.svg)
 
@@ -80,7 +80,7 @@ A higher-level abstraction built on top of a Service. It provides a more consist
 
 ### TaskManager
 
-Separates task scheduling from execution. It manages task registration, metadata retrieval, execution queues, and worker concurrency. Blocking task operations are executed in background threads to avoid blocking the asynchronous event loop. Also serves as API entry point to backend. Application does not need any network comunication between components so every other specified API component serves no purpose.
+Separates task scheduling from execution. It manages task registration, metadata retrieval, execution queues, and worker concurrency. Blocking task operations are executed in background threads to avoid blocking the asynchronous event loop. Also serves as the API entry point to the backend. The application does not need any network communication between components, so every other specified API component serves no purpose.
 
 ### EventBus
 
@@ -88,14 +88,14 @@ Provides event-driven communication between components through a publish-subscri
 
 ### TUI
 
-Provides the terminal-based user interface for more convinient interaction and presentation of task information. It is built using the Textual framework. UI components communicate through Textual messages, while interaction with the backend is handled through TaskManager and events defined in EventBus.
+Provides the terminal-based user interface for more convenient interaction and presentation of task information. It is built using the Textual framework. UI components communicate through Textual messages, while interaction with the backend is handled through TaskManager and events defined in EventBus.
 
 ---
 
 ## Limitations
 
-- repository does not contain any tests. This is only side project and I want to focus on the other ones
-- ffmpeg conversion can sometimes takes longer especially in higher height settings
-- downloading from sites, that have content behind login gate can be rejected. This could be fixed by using cookies from browsers, however in case of portfolio project on interview, it feels less appropriate for me. It would also be unreliable (everyone use different brower, browsers encryption).
+- Automated tests have not been implemented yet
+- FFmpeg conversion can sometimes take longer, especially in higher height settings
+- Downloading from sites that have content behind a login gate can be rejected. This could be fixed by using cookies from browsers, however in the case of a portfolio project on interviews, this approach feels less appropriate. It would also be unreliable (everyone uses different browsers, browser encryption).
 
-- backend architecture is bit more complex than is has to be, however it was designed in case of adding additional features like converting local files
+- Backend architecture is a bit more complex than it has to be, however it was designed in case of adding additional features like converting local files
