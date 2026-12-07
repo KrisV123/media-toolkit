@@ -8,8 +8,18 @@ windows TUI app for downloading video and audio content from multiple web pages 
 - donwloading and convertion runs locally
 - downloading task can be paused, resumed, stopped or restarted
 - if video is selected, audio kbps and height settings are taken in cocederation at the same time!
-- 3 downloads can run at the same time, rest will be pending
+- 3 downloads can run at the same time, rest will be pending in queue
 - if playlist is selected, mulitple videos from url will be downloaded (typically playlist or mix in YouTube) with UI element, that shows playlist content and state of every item
+
+Every downloading task have states, which are represented by emoji before the title.
+
+1. 🟡 - Task is registered, but not ready and needs to be setupped
+2. ▶  - Task is ready and is waiting to be started
+3. ⌛ - Task is currently in process
+4. ✔  - Task successfuly finished
+5. ⏸️ - Task is paused
+6. ⏹️ - Task is cancelled
+7. ❌ - Task failed
 
 ## How to use
 
@@ -29,7 +39,7 @@ windows TUI app for downloading video and audio content from multiple web pages 
 
 UV is required to compile the app. Rest is automated.
 
-In root folder, firstly we need to download dependencies with
+Firstly we need to download dependencies with command in root folder
 
 - uv run scripts/setup.py
 
@@ -40,7 +50,7 @@ Than we have to run
 
 to compile app with Nuitka python compiler into executable. Compilation will take some time mainly due to compiling yt_dlp library. After compilation, exe file will be located in build folder.
 
-In case to run app with interpreter can be used also in root folder
+In case to run app with interpreter, you can used also in root folder
 
 - uv run media-toolkit
 
@@ -76,5 +86,6 @@ application use terminal to render UI components (mainly for estetics) written i
 
 - repository does not contain any tests. This is only side project and I want to focus on the other ones
 - ffmpeg conversion can sometimes takes longer especially in higher height settings
-- downloading from sites, that have content behind login gate can be rejected. This could be fixed by using cookies from browsers, however in case of portfolio project on interview, it looks to me less appropriate. It would also be less reliable (everyone use different brower, browsers encryption).
+- downloading from sites, that have content behind login gate can be rejected. This could be fixed by using cookies from browsers, however in case of portfolio project on interview, it feels less appropriate for me. It would also be unreliable (everyone use different brower, browsers encryption).
+
 - backend architecture is bit more complex than is should be, however it was designed in case of adding additional features like converting local files
