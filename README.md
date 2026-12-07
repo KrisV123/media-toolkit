@@ -44,12 +44,12 @@ UV and python 3.14 is required to compile the app. Rest is automated.
 
 Firstly we need to download dependencies with command in root folder
 
-- uv run scripts/setup.py
+- uv run py -m scripts/setup.py
 
 This command will download python dependencies and also vendor folder with ffmpeg and Deno JS runtime.
 Than we have to run
 
-- uv run python -m nuitka src/media_toolkit
+- uv run py -m nuitka src/media_toolkit
 
 to compile app with Nuitka python compiler into executable. Compilation will take some time mainly due to compiling yt_dlp library. After compilation, exe file will be located in build folder.
 
