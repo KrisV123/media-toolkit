@@ -1,6 +1,6 @@
 <mxfile host="Electron">
   <diagram name="Page-1" id="TxicRapNNoUW1jC84O34">
-    <mxGraphModel dx="1001" dy="690" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1251" dy="863" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -36,24 +36,24 @@
         </mxCell>
         <mxCell id="vFN4NrRW25dHLJu7PLas-27" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="150" y="860" as="sourcePoint" />
-            <mxPoint x="250" y="860" as="targetPoint" />
+            <mxPoint x="250" y="860" as="sourcePoint" />
+            <mxPoint x="150" y="860" as="targetPoint" />
           </mxGeometry>
         </mxCell>
         <mxCell id="vFN4NrRW25dHLJu7PLas-28" connectable="0" parent="vFN4NrRW25dHLJu7PLas-27" style="edgeLabel;resizable=0;html=1;inheritText=1;;align=center;verticalAlign=middle;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1 : 1" vertex="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint as="offset" />
+            <mxPoint x="7" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="vFN4NrRW25dHLJu7PLas-29" edge="1" parent="1" style="endArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="390" y="860" as="sourcePoint" />
-            <mxPoint x="500" y="860" as="targetPoint" />
+            <mxPoint x="500" y="860" as="sourcePoint" />
+            <mxPoint x="390" y="860" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="vFN4NrRW25dHLJu7PLas-30" connectable="0" parent="vFN4NrRW25dHLJu7PLas-29" style="edgeLabel;resizable=0;html=1;inheritText=1;;align=center;verticalAlign=middle;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="N : 1" vertex="1">
+        <mxCell id="vFN4NrRW25dHLJu7PLas-30" connectable="0" parent="vFN4NrRW25dHLJu7PLas-29" style="edgeLabel;resizable=0;html=1;inheritText=1;;align=center;verticalAlign=middle;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="1 : N" vertex="1">
           <mxGeometry relative="1" as="geometry">
-            <mxPoint x="-10" as="offset" />
+            <mxPoint x="3" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="vFN4NrRW25dHLJu7PLas-33" edge="1" parent="1" style="endArrow=none;dashed=1;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
