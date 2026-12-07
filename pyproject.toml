@@ -1,7 +1,7 @@
 [project]
 name = "media-toolkit"
 version = "0.1.0"
-description = "Add your description here"
+description = "Media Toolkit is a Windows terminal-based application for downloading and converting audio and video from websites supported by yt-dlp. It provides format and quality selection and management of multiple concurrent downloads."
 readme = "README.md"
 authors = [
     { name = "KrisV123", email = "kristian.vesely@gmail.com" }

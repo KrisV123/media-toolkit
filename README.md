@@ -5,7 +5,7 @@ Media Toolkit is a Windows terminal-based application for downloading and conver
 ## Features
 
 - download audio and video content from web pages (that are supported in yt_dlp library)
-- donwloading and convertion runs locally
+- downloading and convertion runs locally
 - downloading task can be paused, resumed, stopped or restarted
 - if video is selected, audio kbps and height settings are taken into concederation at the same time!
 (audio kbps applyes only on formats, which can set it directly)
@@ -21,6 +21,8 @@ Every downloading task have states, which are represented by emoji before the ti
 5. ⏸️ - Task is paused
 6. ⏹️ - Task is cancelled
 7. ❌ - Task failed
+
+- in case, that quality settings could not be satisfied (video with specific quality does not exist), quality of downloaded video will be showen
 
 ## How to use
 
@@ -38,7 +40,7 @@ Every downloading task have states, which are represented by emoji before the ti
 
 ## Installation
 
-UV is required to compile the app. Rest is automated.
+UV and python 3.14 is required to compile the app. Rest is automated.
 
 Firstly we need to download dependencies with command in root folder
 
@@ -78,7 +80,7 @@ A higher-level abstraction built on top of a Service. It provides a more consist
 
 ### TaskManager
 
-Separates task scheduling from execution. It manages task registration, metadata retrieval, execution queues, and worker concurrency. Blocking task operations are executed in background threads to avoid blocking the asynchronous event loop. Also serves as API entry point to backend. Application does not need any network comunication between components so every other abstraction serves no purpose.
+Separates task scheduling from execution. It manages task registration, metadata retrieval, execution queues, and worker concurrency. Blocking task operations are executed in background threads to avoid blocking the asynchronous event loop. Also serves as API entry point to backend. Application does not need any network comunication between components so every other specified API component serves no purpose.
 
 ### EventBus
 
