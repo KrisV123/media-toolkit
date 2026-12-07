@@ -60,6 +60,8 @@ In case to run app with interpreter, you can used also in root folder
 
 Application consists of multiple components separated in frontend and backend
 
+![Architecture Diagram](docs/main_architecture.drawio.svg)
+
 ### Service
 
 lowest level of abstraction, where is implemented execution logic of specific problem. Typicaly contains logic with yt_dlp library (downloading, stopping, fetching metadata, ect.)
