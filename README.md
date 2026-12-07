@@ -90,4 +90,4 @@ application use terminal to render UI components (mainly for estetics) written i
 - ffmpeg conversion can sometimes takes longer especially in higher height settings
 - downloading from sites, that have content behind login gate can be rejected. This could be fixed by using cookies from browsers, however in case of portfolio project on interview, it feels less appropriate for me. It would also be unreliable (everyone use different brower, browsers encryption).
 
-- backend architecture is bit more complex than is should be, however it was designed in case of adding additional features like converting local files
+- backend architecture is bit more complex than is has to be, however it was designed in case of adding additional features like converting local files
