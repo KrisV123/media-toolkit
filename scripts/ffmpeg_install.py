@@ -4,8 +4,8 @@ import platform
 from zipfile import ZipFile
 from pathlib import Path
 
-WINDOWS_ARM_FFMPEG_URL = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-winarm64-gpl-9.0.zip'
-WINDOWS_X86_FFMPEG_URL = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.0-latest-win64-gpl-9.0.zip'
+WINDOWS_ARM_FFMPEG_URL = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-winarm64-gpl-9.1.zip'
+WINDOWS_X86_FFMPEG_URL = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n9.1-latest-win64-gpl-9.1.zip'
 FFMPEG_DIR = Path('vendor/ffmpeg')
 
 def validate_platform() -> str:
