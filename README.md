@@ -68,7 +68,7 @@ lowest level of abstraction, where is implemented execution logic of specific pr
 
 ### Task
 
-abstraction over specified service. Is's response is unified interface between other services and creating life-cycle of current service
+abstraction over specified service. Is's response is more unified interface (not necessary between other services) and creating life-cycle of current service
 
 ### TaskManager
 
