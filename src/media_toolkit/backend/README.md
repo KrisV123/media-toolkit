@@ -2,7 +2,7 @@
 
 ## TaskManager
 
-TaskManager responsibility is to avoid waiting on IO bound operations of multiple downloads a represent single entry point to register requested task
+TaskManager responsibility is to concurently execute tasks without waiting on IO bound operations and represent single entry point to register requested task
 
 ### Decisions
 
