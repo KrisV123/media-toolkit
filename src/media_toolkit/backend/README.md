@@ -14,7 +14,7 @@ TaskManager is represented as singleton class to avoid bugs with multiple instan
 
 For parallelism is chosen asynchronous concurreny to threat task management simultaniously with asyncio library and task download process is redirected to different thread. As concurency model is chosen worker model.
 
-Asynchronous concurrency is the best fit in this case. In real-life scenario, only single-digit to low double-digit of requests from user are executed simultaniously, so any true paralelism is not necessary. The main problem are IO bound operations. These operations could be handled with threads, however asyncio solves almost every problem and only network requests are redirected to them (In yt_dlp library, which is used to download content and fetch metadata, GIL is released during requests in CPython)
+Asynchronous concurrency is the best fit in this case. In few requests from user are executed simultaniously, so any true paralelism is not necessary. The main problem are IO bound operations. These operations could be handled with threads, however asyncio solves almost every problem and only operations with network requests are redirected to them
 
 #### Asynchronous library
 
@@ -22,16 +22,18 @@ Asyncio library is chosen mainly because it do its job and is included in standa
 
 #### Data Structures
 
-For main data structure to track order of the tasks is used Stable Priority Queue. FIFO was required for natural workflow of the tasks, however, when task was paused, there were two situatons, that could occure.
+The main data structure used to track task execution order is a Stable Priority Queue. FIFO ordering was required for a natural workflow. However, when a task was paused, two situations could occur:
 
-1. Task holded the worker and the other one could not took its place
-2. Worker was released, however paused task went to the back of the queue and was finished last (naturally I would like to finish not-ended task firstly)
+1. The task kept occupying a worker, preventing another queued task from being executed.
+2. The worker was released, but the paused task was placed at the back of the queue and would therefore be executed last.
 
-Stable Priority Queue solves each of them. Worker could be released and after returning back to the queue gets higher priority to skip the queue. Stable Priority Queue is implemented as wrapper around asyncio.PriorityQueue. There is also standart queue for for metadata routines. Medatada routines are much quicker then downloading and for that reason, there is not implemented way to stop them or changing priority. So queue is sufficient. More about them later.
+The scheduling approach addresses both issues. Pausing a task releases its worker, allowing other tasks to proceed. When resumed, the task is reinserted into the queue with a higher priority, allowing it to overtake regular pending tasks. FIFO ordering is still preserved among tasks with the same priority.
+
+Stable Priority Queue is implemented as a wrapper around asyncio.PriorityQueue. There is also a standard FIFO queue for metadata operations. Metadata operations are generally shorter than downloads and do not support pausing or priority changes, so a regular queue is sufficient.
 
 #### API
 
-TaskManager also serves as an entry point into the backend. Application does not need to use any Web Service API and any other abstraction will by only wrapper around specific methods over other classes.
+TaskManager also serves as an in-process API into the backend. Application does not need to use any Web Service API and any other abstraction will by only wrapper around specific methods over other classes.
 
 ### How it works
 
@@ -52,3 +54,17 @@ Tasks are firstly taken into the metadata queue. Each task will be taken by meta
 More detailed workflow is shown in the graph:
 
 ![TaskManager Diagram](/docs/task_manager.drawio.svg)
+
+#### Stopping TaskManager
+
+At the end of the aplication's life-cycle is called shutdown() method, as a graceful way to turn of the TaskManager. Shutdown method will do these steps in particular order:
+
+1. stops each running task
+2. empty metadata queue
+3. empty priority queue
+4. send messege to turn of metadata workers
+5. send messege to turn of turns of basic workers
+6. waits until each worker properly finish
+7. cleans worker slots
+
+Tasks are stopped first, because not doing that can mess up almost every other step. Then are cleared queues to prevent jumping pending tasks into stopping workers. Also metadata queues are cleared firstly to jumping tasks with finished metadata routines while clearing metadata queue in reversed order. Then we are asking to stop workers and waiting to process the request. And lastly we clear the workers slots. Starting the TaskManager spawns new workers, so in case of restarting, without clearing could have double the ammount of workers.
