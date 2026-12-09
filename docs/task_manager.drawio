@@ -161,7 +161,7 @@
         <mxCell id="5oqvOKLvGWzkDryMvGt9-60" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="pending: True" vertex="1">
           <mxGeometry height="30" width="71" x="630" y="705" as="geometry" />
         </mxCell>
-        <mxCell id="5oqvOKLvGWzkDryMvGt9-61" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="not_running data are for synchronization pusposes. In purpose of this graph is not necessary" vertex="1">
+        <mxCell id="5oqvOKLvGWzkDryMvGt9-61" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="not_running data are for synchronization. In purpose of this graph is not necessary" vertex="1">
           <mxGeometry height="30" width="270" x="144" y="90" as="geometry" />
         </mxCell>
         <mxCell id="5oqvOKLvGWzkDryMvGt9-62" edge="1" parent="1" style="edgeStyle=segmentEdgeStyle;endArrow=classic;html=1;curved=0;rounded=0;endSize=8;startSize=8;defaultLabelBackgroundColor=page;labelPadding=0 4;" value="">
