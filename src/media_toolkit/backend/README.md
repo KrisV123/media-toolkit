@@ -2,69 +2,138 @@
 
 ## TaskManager
 
-TaskManager responsibility is to concurently execute tasks without waiting on IO bound operations and represent single entry point to register requested task
+TaskManager's responsibility is to execute tasks concurrently without blocking on I/O-bound operations and to provide a single entry point for registering requested tasks.
 
 ### Decisions
 
 #### Singleton Pattern
 
-TaskManager is represented as singleton class to avoid bugs with multiple instances. TaskManager instance could be also saved into variable in frontend, however TaskManager also serves as entry point to the backend and singleton is personally imported object serves better. It's more declatative and is not hidden in MRO structure of the application.
+TaskManager is implemented as a singleton class to avoid bugs caused by multiple instances.
+
+The TaskManager instance could also be stored in a frontend variable. However, since TaskManager also serves as the entry point to the backend, importing the singleton object directly is a better fit.
+
+This approach is more declarative and does not hide the instance within the application's MRO structure.
 
 #### General Parallelism
 
-For parallelism is chosen asynchronous concurreny to threat task management simultaniously with asyncio library and task download process is redirected to different thread. As concurency model is chosen worker model.
+Asynchronous concurrency was chosen to handle task management simultaneously using the `asyncio` library, while the task download process is delegated to a separate thread. The worker model was chosen as the concurrency model.
 
-Asynchronous concurrency is the best fit in this case. In few requests from user are executed simultaniously, so any true paralelism is not necessary. The main problem are IO bound operations. These operations could be handled with threads, however asyncio solves almost every problem and only operations with network requests are redirected to them
+Asynchronous concurrency is the best fit for this use case. Only a few user requests are executed simultaneously, so true parallelism is not necessary.
 
-#### Asynchronous library
+The main challenge is handling I/O-bound operations. These operations could be handled using threads. However, `asyncio` addresses almost all concurrency requirements, and only operations involving network requests are delegated to threads.
 
-Asyncio library is chosen mainly because it do its job and is included in standart library. Concurency model does not need any special behaviour so worker model was naturally the best fit in this problem and was the simplest way to implement.
+#### Asynchronous Library
+
+The `asyncio` library was chosen mainly because it does its job and is included in the standard library.
+
+The concurrency model does not require any special behavior, so the worker model was naturally the best fit and the simplest approach to implement.
 
 #### Data Structures
 
-The main data structure used to track task execution order is a Stable Priority Queue. FIFO ordering was required for a natural workflow. However, when a task was paused, two situations could occur:
+The main data structure used to track task execution order is a **Stable Priority Queue**. FIFO ordering was required to provide a natural workflow.
 
-1. The task kept occupying a worker, preventing another queued task from being executed.
-2. The worker was released, but the paused task was placed at the back of the queue and would therefore be executed last.
+However, pausing a task introduced two potential problems:
 
-The scheduling approach addresses both issues. Pausing a task releases its worker, allowing other tasks to proceed. When resumed, the task is reinserted into the queue with a higher priority, allowing it to overtake regular pending tasks. FIFO ordering is still preserved among tasks with the same priority.
+1. **Worker occupation:** The task kept occupying a worker, preventing another queued task from being executed.
+2. **Queue ordering:** The worker was released, but the paused task was placed at the back of the queue and would therefore be executed last.
 
-Stable Priority Queue is implemented as a wrapper around asyncio.PriorityQueue. There is also a standard FIFO queue for metadata operations. Metadata operations are generally shorter than downloads and do not support pausing or priority changes, so a regular queue is sufficient.
+**Scheduling approach**
+
+The scheduling approach addresses both issues:
+
+- Pausing a task releases its worker, allowing other tasks to proceed.
+- When resumed, the task is reinserted into the queue with a higher priority, allowing it to overtake regular pending tasks.
+- FIFO ordering is still preserved among tasks with the same priority.
+
+**Queue implementation**
+
+The Stable Priority Queue is implemented as a wrapper around `asyncio.PriorityQueue`.
+
+A standard FIFO queue is also used for metadata operations. Metadata operations are generally shorter than downloads and do not support pausing or priority changes, so a regular queue is sufficient.
 
 #### API
 
-TaskManager also serves as an in-process API into the backend. Application does not need to use any Web Service API and any other abstraction will by only wrapper around specific methods over other classes.
+TaskManager also serves as an **in-process API** to the backend.
 
-### How it works
+The application does not need to use a Web Service API, and any other abstraction would only be a wrapper around specific methods of other classes.
+
+### How It Works
 
 #### Initialization
 
-To run TaskManager, firstly we have to initialized the object and then run method start(). This method spawns preset number of workers (3 for each). Manager contains two worker types, basic worker and metadata worker. Basic worker is mainly for raw downloading and metadata worker is only for fetching metadata.
+To run TaskManager, we first have to initialize the object and then call the `start()` method.
 
-When are used only basic workers and TaskManager use all of them, frontend after registering another one can display only empty UI element, because metadata could be resolved only right before downloading operation.
+This method spawns a preset number of workers (three of each type). The manager contains two types of workers:
 
-#### Registering task and workflow
+- **Basic workers:** Primarily responsible for downloading raw data.
+- **Metadata workers:** Only responsible for fetching metadata.
 
-When we want to register the task, whe can use method register(), which takes type of the task and DownloadInfo object generated from TUI. Method creates RegistryItem object, that holds task, info if it's pending and if task is running or not (for synchronization purposes). RegistryItem is inserted to _task_registry to track information of every task, that is or was running.
+**Hypothetical scenario**
 
-Currently, tasks references are not deleted during aplications life cycle. In common use, app will track only few tasks and in that case, ammount of memory taken by registry is not significant. Also, app can easily interact with already finished tasks, if it's needed.
+If TaskManager had only basic workers and all of them were occupied, the frontend might display only an empty UI element after another task was registered, because metadata would only be resolved immediately before the download operation.
 
-Tasks are firstly taken into the metadata queue. Each task will be taken by metadata worker and executed. Task should be designed in way to recive metadata into internal state. TaskManager only provides way of parallel execution. After finishing, queue will be pushed into the stable priority queue, where each task will be taken by basic worker. Worker executes _run_task() method, that decides based on task state, what should happend. If task is executed and paused during process, it will be removed from worker and returned to the queue with higher priority after calling resume_task() method.
+#### Registering a Task and Workflow
 
-More detailed workflow is shown in the graph:
+To register a task, we can use the `register()` method, which takes the task type and a `DownloadInfo` object generated by the TUI.
+
+**Task registration**
+
+The method creates a `RegistryItem` object that stores:
+
+- The task.
+- Whether it is pending.
+- Whether it is running (for synchronization purposes).
+
+The `RegistryItem` is inserted into `_task_registry` to track information about every task that is or has been running.
+
+Currently, task references are not deleted during the application's lifecycle. In typical use, the application will track only a few tasks, so the memory used by the registry is insignificant.
+
+The application can also easily interact with already completed tasks if needed.
+
+**Task execution workflow**
+
+Tasks are initially placed in the metadata queue. The execution process then follows these steps:
+
+1. **Metadata retrieval:** Each task is picked up and executed by a metadata worker. The task should be designed to receive metadata into its internal state. TaskManager only provides a way to execute tasks in parallel.
+
+2. **Scheduling:** After the metadata operation finishes, the task is pushed into the Stable Priority Queue.
+
+3. **Execution:** A basic worker picks up the task and executes the `_run_task()` method, which decides what should happen based on the task's state.
+
+4. **Pause and resume:** If a task is running and gets paused during execution, it is removed from the worker and returned to the queue with a higher priority after the `resume_task()` method is called.
+
+A more detailed workflow is shown in the diagram:
 
 ![TaskManager Diagram](/docs/task_manager.drawio.svg)
 
 #### Stopping TaskManager
 
-At the end of the aplication's life-cycle is called shutdown() method, as a graceful way to turn of the TaskManager. Shutdown method will do these steps in particular order:
+At the end of the application's lifecycle, the `shutdown()` method is called to shut down TaskManager in a controlled manner.
 
-1. stops each running task
-2. empty metadata queue
-3. empty priority queue
-4. send messege to turn of metadata workers
-5. send messege to turn of turns of basic workers
-6. waits until each worker properly finish
-7. cleans worker slots
+It performs the following steps in order:
 
-Tasks are stopped first, because not doing that can mess up almost every other step. Then are cleared queues to prevent jumping pending tasks into stopping workers. Also metadata queues are cleared firstly to prevent jumping tasks with finished metadata routines while clearing metadata queue in reversed order. Then we are asking to stop workers and waiting to process the request. And lastly we clear the workers slots. Starting the TaskManager spawns new workers, so in case of restarting, without clearing them could appear double the ammount of workers.
+1. Stops and cancels all non-terminal tasks.
+2. Empties the metadata queue.
+3. Empties the priority queue.
+4. Requests cancellation of metadata workers.
+5. Requests cancellation of basic workers.
+6. Waits for all worker coroutines to finish.
+7. Clears both worker lists.
+
+**Task cleanup**
+
+Tasks are stopped first to ensure that their execution is properly interrupted and that task-specific cleanup can take place before shutting down the workers.
+
+**Queue cleanup**
+
+The queues are then emptied to prevent workers from picking up pending tasks during shutdown.
+
+The metadata queue is cleared first because metadata workers move tasks from this queue into the priority queue. Clearing the priority queue afterwards ensures that tasks already transferred from the metadata queue are also discarded.
+
+**Worker termination**
+
+Once both queues are empty, cancellation is requested for both worker groups. The application then waits for all worker coroutines to terminate before clearing their references.
+
+**Worker tracking**
+
+Clearing the worker lists resets TaskManager's worker tracking, allowing a new set of workers to be created if the application is restarted.
