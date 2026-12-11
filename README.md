@@ -2,6 +2,8 @@
 
 Media Toolkit is a Windows terminal-based application for downloading and converting audio and video from websites supported by yt-dlp. It provides format and quality selection and management of multiple concurrent downloads.
 
+![app_preview](assets/app_preview.gif)
+
 ## Features
 
 - Download audio and video content from web pages supported by the yt-dlp library
