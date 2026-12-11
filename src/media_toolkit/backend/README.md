@@ -1,5 +1,48 @@
 # Backend Architecture
 
+## EventBus
+
+EventBus is a component that provides communication between different components. It uses the publish-subscribe pattern, closely related to the Observer pattern, to implement event-driven communication.
+
+### Events
+
+The `Event` class represents an event and uses a generic `ParamSpec` to define the expected signature of its callbacks.
+
+The `Events` class contains predefined event objects used throughout the application.
+
+The generic type information allows static type checkers to verify whether registered callbacks and arguments passed to `publish()` are compatible with the event's expected signature. This is a static check; no runtime validation of callback signatures is performed.
+
+### API
+
+EventBus provides only a few methods to keep the implementation simple and avoid unnecessary functionality that would increase maintenance costs:
+
+1. **`subscribe()`**
+   - Registers a callback for an event.
+   - The callback must have a compatible signature with the event.
+
+2. **`subscribe_once()`**
+   - Registers a callback that is automatically removed before its invocation.
+   - The callback is therefore invoked at most once for that registration.
+
+3. **`unsubscribe()`**
+   - Removes a callback registered for an event, regardless of whether it was registered permanently or through `subscribe_once()`.
+   - Does nothing if the callback is not registered.
+
+4. **`publish()`**
+   - Invokes all callbacks registered for the given event, passing the provided arguments.
+   - Callbacks registered through `subscribe_once()` are removed before invocation.
+   - Callbacks are executed synchronously in the thread that calls `publish()`.
+
+### Thread Safety
+
+All methods are implemented with thread safety in mind.
+
+A `threading.Lock` protects internal subscriber collections and their modifications. The lock is released before callbacks are executed, allowing callbacks to interact with EventBus without holding its internal lock.
+
+However, this does not guarantee thread safety of the callbacks themselves. Multiple threads can publish the same event simultaneously, which means the same callback may also be executed concurrently. Callbacks that access shared mutable state must handle their own synchronization.
+
+---
+
 ## TaskManager
 
 TaskManager's responsibility is to execute tasks concurrently without blocking on I/O-bound operations and to provide a single entry point for registering requested tasks.
