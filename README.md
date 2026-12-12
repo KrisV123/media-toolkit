@@ -38,6 +38,10 @@ Every downloading task has states, which are represented by emojis before the ti
 - The app also supports keybindings, that are displayed in the footer
 - If audio format is selected, video quality setting is ignored
 
+## Disclaimer
+
+This is a portfolio project intended for educational purposes. Download only content you created, that is openly licensed, or that you have permission to download. You are responsible for complying with copyright law and the terms of service of the source website. This project is not affiliated with YouTube or any other platform.
+
 ---
 
 ## Installation
