@@ -68,6 +68,10 @@ The application consists of multiple components divided into the frontend and ba
 - *Frontend*: TUI and TUI elements interfaces
 - *Backend*: Service, Task, TaskManager and EventBus
 
+### API
+
+The backend API is handle-based: the frontend registers a task through `TaskManager` and receives a direct reference to it. The handle exposes the task's state and data, while `TaskManager` controls scheduling and the task lifecycle.
+
 ![Architecture Diagram](docs/main_architecture.drawio.svg)
 
 ### Service
