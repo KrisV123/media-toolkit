@@ -1,6 +1,6 @@
 # Media Toolkit
 
-Media Toolkit is a Windows *terminal-based application* for downloading and converting **audio and video** from websites supported by `yt-dlp`. It provides **format and quality selection** and management of *multiple concurrent downloads*.
+Media Toolkit is a Windows *terminal-based application* for downloading and converting **audio and video** from websites supported by `yt-dlp`. It provides **format, quality selection** and management of *multiple concurrent downloads*.
 
 ![Application Preview](assets/app_preview.gif)
 
