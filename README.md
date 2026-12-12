@@ -72,6 +72,8 @@ The application consists of multiple components divided into the frontend and ba
 
 The backend API is handle-based: the frontend registers a task through `TaskManager` and receives a direct reference to it. The handle exposes the task's state and data, while `TaskManager` controls scheduling and the task lifecycle.
 
+Frontend widgets depend on protocols rather than concrete task classes, so each one relies only on the handle interface it needs.
+
 ![Architecture Diagram](docs/main_architecture.drawio.svg)
 
 ### Service
