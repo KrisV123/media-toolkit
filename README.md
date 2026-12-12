@@ -42,8 +42,6 @@ Every downloading task has states, which are represented by emojis before the ti
 
 This is a portfolio project intended for educational purposes. Download only content you created, that is openly licensed, or that you have permission to download. You are responsible for complying with copyright law and the terms of service of the source website. This project is not affiliated with YouTube or any other platform.
 
----
-
 ## Installation
 
 UV and Python 3.14 are required to compile the application. Everithing else is automated.
@@ -62,8 +60,6 @@ This compiles the application into an executable using the Nuitka Python compile
 Alternatively, you can run the application directly using the Python interpreter from the root directory:
 
 - uv run media-toolkit
-
----
 
 ## Architecture
 
@@ -92,13 +88,13 @@ A higher-level abstraction built on top of a Service. It provides a more consist
 
 Separates task scheduling from execution. It manages task registration, metadata retrieval, execution queues, and worker concurrency. Blocking task operations are executed in background threads to avoid blocking the asynchronous event loop. Also serves as the API entry point to the backend. The application does not need any network communication between components, so every other specified API component serves no purpose.
 
-More about it in [Backend documentation](src/media_toolkit/backend/README.md)
+More about it in [Backend documentation](src/media_toolkit/backend/README.md).
 
 ### EventBus
 
 Provides event-driven communication between components through a publish-subscribe mechanism. It allows components to react to predefined events without requiring direct references to their subscribers.
 
-More about it in [Backend documentation](src/media_toolkit/backend/README.md)
+More about it in [Backend documentation](src/media_toolkit/backend/README.md).
 
 ### TUI
 
