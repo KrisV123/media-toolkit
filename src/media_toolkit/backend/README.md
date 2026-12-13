@@ -189,76 +189,67 @@ Clearing the worker lists resets TaskManager's worker tracking, allowing a new s
 
 The backend separates the implementation of an operation from its lifecycle management and interaction with the rest of the application.
 
-A Service is a low-level component responsible for implementing the actual functionality of an operation. There is no universal Service base class or interface.
+A **Service** is a low-level component responsible for implementing the actual functionality of an operation. There is no universal Service base class or interface.
 
-On the other hand, Task is a higher-level abstraction that provides a common interface for TaskManager to interact with different operations and implements service's life-cycle.
+A **Task** is a higher-level abstraction built around a Service. It provides a common interface, so that TaskManager can schedule different operations in the same way, and it manages the state of the operation.
 
 ### Task Interface
 
-The abstract Task class defines the interface that every task implementation must provide. Each task is initialized with a DownloadInfo object and a unique ID. It also provides an EventBus instance for communicating task-related events. Interfaces main role is to satisfy TaskManagers restrains, however also can provide some methods, that are deelpy connected to Tasks existance.
+The abstract `Task` class defines the interface that every task implementation must provide. Each task is initialized with a `DownloadInfo` object and a unique ID, and provides its own `EventBus` instance for communicating task-related events.
 
-The TaskState enum defines the common states used by the task management system: NOT_READY, READY, IN_PROCESS, FINISHED, FAIL, PAUSED, and CANCELLED. With provided methods in Task interface, they should create full state-automaton. These states are then used by different components like TaskManager or frontend.
+The main role of the interface is to satisfy the requirements of TaskManager. The frontend can require additional methods, which are defined by protocols, so it does not depend on concrete task classes.
 
-The interface consists of the following properties and methods:
+TaskManager calls the main methods in this order:
 
-1. setup()
+1. **`get_metadata()`**
+   - Retrieves and stores metadata required by the task.
+   - Runs in a separate thread, so it can perform I/O-bound operations.
 
-- Prepares the task for execution and performs the required initialization or validation
-- Method have to be no IO-bounded. If that behaviour is required, rather move logic to get_metadata()
-- Returns True if the task is ready to proceed, otherwise False
+2. **`setup()`**
+   - Performs initialization or validation and returns `True` if the task is ready to proceed.
+   - Runs on the event loop, so it must not perform blocking operations.
 
-2. get_metadata()
+3. **`start()`**
+   - Executes the actual operation in a separate thread.
 
-- Retrieves metadata required by the task
-- Method is executed by asyncio.to_thread(), so can properly handle IO-bound operations
-- Metadata is stored within the task implementation and can be accessed by subsequent operations
+The remaining methods control an already registered task:
 
-3. start()
+- **`stop()`** requests an interruption and is used to pause the task.
+- **`prepare_resume()`** resets interruption flags and prepares a paused task for the next execution.
+- **`cancel()`** removes files created by the task and resets or releases its resources.
 
-- Executes the actual task operation
-- Method is also executed by asyncio.to_thread() in different thread
-- The implementation is responsible for handling its execution and updating the task state
+Note that `Task.stop()` only pauses the task, while `TaskManager.stop_task()` pauses and then cancels it.
 
-4. stop()
+### Task Contract
 
-- Requests interruption of the current operation
-- This method is used to pause a task without discarding its current progress
+The `TaskState` enum defines the common states: `NOT_READY`, `READY`, `IN_PROCESS`, `FINISHED`, `FAIL`, `PAUSED` and `CANCELLED`.
 
-5. prepare_resume()
+The states and methods describe intended behaviour, not a strict state machine. This leaves room for operations that work very differently. However, TaskManager relies on the following rules:
 
-- Prepares a previously paused task for execution again
-- Resets any interruption flags or other state that would prevent the operation from continuing
+- A new task starts as `NOT_READY` or `READY`.
+- If `setup()` returns `False`, the task sets its state to `FAIL`.
+- `start()` blocks until the operation ends or is interrupted, and reports errors through the task state instead of raising them.
+- `stop()` sets the state to `PAUSED` and makes a running `start()` return.
+- After `prepare_resume()`, the state is `NOT_READY` or `READY`.
+- `cancel()` ends in the `CANCELLED` state.
 
-6. cancel()
-
-- Performs task-specific cleanup and releases resources or removes temporary data when necessary
-
-There are also other properties that provides read-only access to internal states:
-
-1. download_info()
-
-- Returns DownloadInfo object used in service
-
-2. id()
-
-- Returns task id
-
-3. event_bus()
-
-- Returns task's EventBus instance defined during initialization
-
-4. fail()
-
-- Returns exception if task failed, otherwise return None
-
-5. status()
-
-- Returns task's current TaskState enum
-
-Task can also define its own methods, however frontend components must to able to coaporate with them. In the same manner, some frontend components can require to implements aditional methods, that are defined in their protocol. For example, frontend component is likely to be using get_current_video_progress(), because to its behaviour is currently related all TUI objects. If method is not provided, Task have to use different, likely custom TUI object.
+The current reference implementation is `YtDlpBaseTask`.
 
 ### Progress Reporting
 
-This feature in not directly part of Task definition, however it is closly related. For calculating progress, task have to implement protocols TaskSupportBasics or TaskSupportCollection if task can download mulitple videos from single URL link.
+Progress reporting is not part of the `Task` class itself. A task exposes it through the `TaskSupportBasics` protocol, or `TaskSupportsCollection` if one URL can contain multiple videos.
 
-For interpolating progress state, ProgressState class can be used. ProgressState have defined estim_progress() method, that estimate current state from download speed and delta time between current and initialized time. New setimated progress will be returned in object EstimProgressState.
+It combines two approaches:
+
+- **Push:** the Service receives updates from `yt-dlp` hooks and notifies the Task through an `EventBus`. The Task stores them as an immutable snapshot.
+- **Pull:** the frontend reads the progress periodically, at its own pace.
+
+Updates from the hooks do not arrive at a fixed rate. To keep the progress bar smooth, `ProgressState.estim_progress()` extrapolates the current value from the last known value, the download speed and the elapsed time.
+
+## Interrupting FFmpeg (yt-dlp patch)
+
+**Problem:** `yt-dlp` runs FFmpeg as a subprocess and does not expose a handle to it, so a running conversion cannot be interrupted through its hooks.
+
+**Solution:** at runtime, the application wraps `Popen.__init__` from `yt_dlp.utils` (monkey patching). A `ContextVar` identifies which download created the process, so each Service can kill only its own processes. A process created after a stop request is killed immediately.
+
+**Trade-off:** the patch depends on `yt-dlp` internals and may break after an update, therefore the version is pinned. It allows interrupting a conversion, but not resuming it: the task currently ends as `FAIL`.
