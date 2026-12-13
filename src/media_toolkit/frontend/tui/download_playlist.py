@@ -36,6 +36,7 @@ class PlaylistCatalog(Widget):
         super().__init__()
         self.backend_task = backend_task
         self.download_data: list[DownloadLine] = []
+        self._timer = None
 
     def get_content_height(self, container: Size, viewport: Size, width: int) -> int:
         return len(self.download_data)
@@ -101,7 +102,8 @@ class PlaylistCatalog(Widget):
 
     def update_download_end(self) -> None:
         task_status = self.backend_task.status
-        if task_status in (TaskState.FINISHED, TaskState.FAIL, TaskState.CANCELLED):
+        if (self._timer is not None and
+            task_status in (TaskState.FINISHED, TaskState.FAIL, TaskState.CANCELLED)):
             self._timer.stop()
 
     def update_video_end(self, ord: int, video_status: DownloadState) -> bool:
