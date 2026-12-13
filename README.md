@@ -90,13 +90,9 @@ A higher-level *abstraction* built on top of a `Service`. It provides a more con
 
 Separates **task scheduling** from **execution**. It manages *task registration*, *metadata retrieval*, *execution queues*, and **worker concurrency**. Blocking task operations are executed in **background threads** to avoid blocking the *asynchronous event loop*. Also serves as the **API entry point** to the backend. The application does not need any network communication between components, so every other specified API component serves no purpose.
 
-More about it in [Backend documentation](src/media_toolkit/backend/README.md).
-
 ### EventBus
 
 Provides **event-driven communication** between components through a *publish-subscribe mechanism*. It allows components to react to predefined events without requiring **direct references** to their subscribers.
-
-More about it in [Backend documentation](src/media_toolkit/backend/README.md).
 
 ### TUI
 
