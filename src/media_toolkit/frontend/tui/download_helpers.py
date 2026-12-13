@@ -84,12 +84,10 @@ class ProgressButtons(Static):
             button.remove_class('is_paused')
             button.label = 'pause'
             await manager.resume_task(self.backend_task.id)
-            self.post_message(TaskStatusChanged())
         else:
             button.add_class('is_paused')
             button.label = 'resume'
             await manager.pause_task(self.backend_task.id)
-            self.post_message(TaskStatusChanged())
         button.disabled = False
 
     async def run_stop(self, button: Button) -> None:
@@ -104,7 +102,6 @@ class ProgressButtons(Static):
         restart_button.label = 'restart'
 
         await TaskManager().stop_task(self.backend_task.id)
-        self.post_message(TaskStatusChanged())
         restart_button.disabled = False
 
     @on(Button.Pressed, '#pause_resume_restart')
@@ -151,11 +148,10 @@ class Progress(Static):
         if status in (TaskState.FINISHED, TaskState.FAIL, TaskState.CANCELLED):
             self._timer.stop()
             self._is_timer_paused = True
-            self.post_message(TaskStatusChanged())
             if self.progress_bar.total is None:
                 self.progress_bar.update(total=1)
 
-    def on_task_status_changed(self, messege: TaskStatusChanged) -> None:
+    def check_pause_task(self):
         status = self.backend_task.status
         if status == TaskState.PAUSED and not self._is_timer_paused:
             self._timer.pause()
@@ -163,7 +159,6 @@ class Progress(Static):
         elif self._is_timer_paused:
             self._timer.resume()
             self._is_timer_paused = False
-
 
 class DownloadItem[T:TaskSupportBasics=TaskSupportBasics](Static):
     can_focus = True
@@ -180,6 +175,7 @@ class DownloadItem[T:TaskSupportBasics=TaskSupportBasics](Static):
         self.audio_quality = download_info.audio_quality
         self.video_quality = download_info.video_quality
         self.backend_task = backend_task
+        self.error_label: Label | None = None
 
     def compose(self) -> Iterable[Widget]:
         """
@@ -193,18 +189,44 @@ class DownloadItem[T:TaskSupportBasics=TaskSupportBasics](Static):
     def post_update_border_title(self) -> None:
         self.post_message(UpdateBorderTitle())
 
-    def on_mount(self) -> None:
-        meta_event = Events.CHANGED_META
-        self.backend_task.event_bus.subscribe(meta_event, self.post_update_border_title)
-        status_event = Events.UPDATE_TASK_STATUS
-        self.backend_task.event_bus.subscribe(status_event, self.post_update_border_title)
-
-        self.border_title = f'{ICONS[self.backend_task.status]}  {self.backend_task.title}'
-        self.border_subtitle = str(self.backend_task.id)
+    def post_task_status_changed(self) -> None:
+        self.post_message(TaskStatusChanged())
 
     def on_update_border_title(self) -> None:
         current_state_emoji = ICONS[self.backend_task.status]
         self.border_title = f'{current_state_emoji}  {self.backend_task.title}'
+
+    def on_mount(self):
+        event_bus = self.backend_task.event_bus
+        event_bus.subscribe(Events.CHANGED_META, self.post_update_border_title)
+        event_bus.subscribe(Events.UPDATE_TASK_STATUS, self.post_task_status_changed)
+
+        self.border_subtitle = str(self.backend_task.id)
+        self.on_update_border_title()
+        self.post_task_status_changed()
+
+    def on_task_status_changed(self) -> None:
+        self.sync_state()
+
+    def sync_state(self) -> None:
+        """
+        Single point for updating everithing related to changed task state.
+        Extended by parrent objects in MRO.
+        Ment to be executed by method self.on_task_status_changed()
+        with messege for thread safety.
+        """
+
+        self.on_update_border_title()
+        self.query_one(Progress).check_pause_task()
+
+        if self.backend_task.status == TaskState.FAIL and not self.error_label:
+            self.error_label = Label(
+                str(self.backend_task.fail),
+                classes="error-label",
+                markup=False
+            )
+            self.mount(self.error_label)
+            self.query_one(ProgressButtons).set_error_state_buttons()
 
     async def action_pause_resume_restart(self) -> None:
         button = self.query_one('#pause_resume_restart', Button)

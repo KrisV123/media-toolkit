@@ -1,6 +1,5 @@
 from textual.events import Mount
 from textual.strip import Strip
-from textual.widgets import Label
 from textual.widget import Widget
 
 from textual.strip import Strip
@@ -14,8 +13,8 @@ from media_toolkit.backend import Events
 from media_toolkit.protocols import TaskSupportsCollection
 from media_toolkit.task_types import EstimProgressState, TaskState, DownloadState
 
-from .download_helpers import DownloadItem, ProgressButtons
-from .messages import StartTick, TaskStatusChanged
+from .download_helpers import DownloadItem
+from .messages import StartTick
 
 SOLO_ICONS = {
     DownloadState.DOWNLOADING: '⌛',
@@ -150,14 +149,6 @@ class DownloadPlaylistWidget(DownloadItem[TaskSupportsCollection]):
         yield from super().compose()
         yield PlaylistCatalog(self.backend_task)
 
-    def on_task_status_changed(self, messege: TaskStatusChanged) -> None:
+    def sync_state(self) -> None:
+        super().sync_state()
         self.query_one(PlaylistCatalog).sync_timer()
-        status = self.backend_task.status
-        if status == TaskState.FAIL:
-            error_label = Label(
-                str(self.backend_task.fail),
-                classes="error-label",
-                markup=False
-            )
-            self.mount(error_label)
-            self.query_one(ProgressButtons).set_error_state_buttons()
