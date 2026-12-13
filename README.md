@@ -80,7 +80,7 @@ Frontend widgets depend on **protocols** rather than concrete task classes, so e
 
 A low-level *abstraction* responsible for implementing and executing specific functionality. It **encapsulates the underlying implementation details**, such as libraries, external tools, or custom logic.
 
-A Service can be implemented using any *programming paradigm*, structure, or combination of components, without imposing a particular implementation approach.
+A Service can be implemented using any programming paradigm, structure, or combination of components, without imposing a particular implementation approach.
 
 ### Task
 

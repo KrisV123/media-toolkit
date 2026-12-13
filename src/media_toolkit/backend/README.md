@@ -4,6 +4,8 @@
 
 EventBus is a component that provides communication between different components. It uses the publish-subscribe pattern, closely related to the Observer pattern, to implement event-driven communication.
 
+EventBus is meant to be used by defining its onw instance in a specific component. This helps with encapsulating the logic and prevents ocasional race conditions.
+
 ### Events
 
 The `Event` class represents an event and uses a generic `ParamSpec` to define the expected signature of its callbacks.
@@ -180,3 +182,83 @@ Once both queues are empty, cancellation is requested for both worker groups. Th
 **Worker tracking**
 
 Clearing the worker lists resets TaskManager's worker tracking, allowing a new set of workers to be created if the application is restarted.
+
+---
+
+## Service and Task
+
+The backend separates the implementation of an operation from its lifecycle management and interaction with the rest of the application.
+
+A Service is a low-level component responsible for implementing the actual functionality of an operation. There is no universal Service base class or interface.
+
+On the other hand, Task is a higher-level abstraction that provides a common interface for TaskManager to interact with different operations and implements service's life-cycle.
+
+### Task Interface
+
+The abstract Task class defines the interface that every task implementation must provide. Each task is initialized with a DownloadInfo object and a unique ID. It also provides an EventBus instance for communicating task-related events. Interfaces main role is to satisfy TaskManagers restrains, however also can provide some methods, that are deelpy connected to Tasks existance.
+
+The TaskState enum defines the common states used by the task management system: NOT_READY, READY, IN_PROCESS, FINISHED, FAIL, PAUSED, and CANCELLED. With provided methods in Task interface, they should create full state-automaton. These states are then used by different components like TaskManager or frontend.
+
+The interface consists of the following properties and methods:
+
+1. setup()
+
+- Prepares the task for execution and performs the required initialization or validation
+- Method have to be no IO-bounded. If that behaviour is required, rather move logic to get_metadata()
+- Returns True if the task is ready to proceed, otherwise False
+
+2. get_metadata()
+
+- Retrieves metadata required by the task
+- Method is executed by asyncio.to_thread(), so can properly handle IO-bound operations
+- Metadata is stored within the task implementation and can be accessed by subsequent operations
+
+3. start()
+
+- Executes the actual task operation
+- Method is also executed by asyncio.to_thread() in different thread
+- The implementation is responsible for handling its execution and updating the task state
+
+4. stop()
+
+- Requests interruption of the current operation
+- This method is used to pause a task without discarding its current progress
+
+5. prepare_resume()
+
+- Prepares a previously paused task for execution again
+- Resets any interruption flags or other state that would prevent the operation from continuing
+
+6. cancel()
+
+- Performs task-specific cleanup and releases resources or removes temporary data when necessary
+
+There are also other properties that provides read-only access to internal states:
+
+1. download_info()
+
+- Returns DownloadInfo object used in service
+
+2. id()
+
+- Returns task id
+
+3. event_bus()
+
+- Returns task's EventBus instance defined during initialization
+
+4. fail()
+
+- Returns exception if task failed, otherwise return None
+
+5. status()
+
+- Returns task's current TaskState enum
+
+Task can also define its own methods, however frontend components must to able to cooporate with them. In the same manner, some frontend components can require to implements aditional methods, that are defined in their protocol. For example, frontend component is likely to be using get_current_video_progress(), because to its behaviour is currently related to all TUI objects. If method is not provided, Task have to use different, likely custom TUI object.
+
+### Progress Reporting
+
+This feature in not directly part of Task definition, however it is closly related. For calculating progress, task have to implement protocols TaskSupportBasics or TaskSupportCollection if task can download mulitple videos from single URL link.
+
+For interpolating progress state, ProgressState class can be used. ProgressState have defined estim_progress() method, that estimate current state from download speed and delta time between current and initialized time. New setimated progress will be returned in object EstimProgressState.
