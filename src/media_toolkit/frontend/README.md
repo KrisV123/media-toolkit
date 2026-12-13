@@ -35,7 +35,7 @@ The frontend distinguishes two mechanisms:
 - **`EventBus`** delivers notifications from the backend.
 - **`Textual` messages** deliver notifications inside the UI, for example `ConvertRequested`, `RestartRequested` or `TaskStatusChanged`. They travel from a child widget to its parents.
 
-An `EventBus` callback runs in the thread that published the event, which can be a worker thread. The callbacks therefore do not change the UI directly. They only post a `Textual` message, which is thread-safe, and the UI is updated by the message handler.
+The two are connected in a thread-safe way. A backend event can be published from a worker thread, so the frontend callbacks only forward it as a `Textual` message using the thread-safe `post_message`. The UI is then updated by the message handler.
 
 ## Playlist Widget
 
