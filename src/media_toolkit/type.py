@@ -53,6 +53,8 @@ DENO_EXE = str(RUNTIME_DIR / 'vendor' / 'deno' / 'bin' / 'deno.exe')
 AUDIO_FORMATS = frozenset(('mp3', 'flac', 'opus', 'wav', 'm4a'))
 VIDEO_FORMATS = frozenset(('mp4', 'mkv', 'webm', 'mov'))
 
+DEBUG = False
+
 @dataclass
 class DownloadInfo:
     link: str
