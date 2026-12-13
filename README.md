@@ -34,7 +34,7 @@ Every downloading task has *states*, which are represented by emojis before the 
 4. Select requested **video quality (height)**. If no quality is selected, the best available quality will be used
 5. Press the **convert button** or use the `Space` key
 
-- Downloaded content will be saved in a folder named `convertor_{task_id}` inside the *download directory*.
+- Downloaded content will be saved in a folder named `media_toolkit_{task_id}` inside the *download directory*.
 - The app also supports **keybindings**, that are displayed in the footer
 - If audio format is selected, *video quality setting* is ignored
 

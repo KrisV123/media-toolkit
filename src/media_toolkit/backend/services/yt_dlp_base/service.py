@@ -29,7 +29,7 @@ class YtDlpBase(ABC):
         self.is_playlist = download_info.is_playlist
         self.progress_dict: dict[str, Any] = {}
         self.stop_event = False
-        self.output_folder = DOWNLOAD_FOLDER / f'convertor_{self.id}'
+        self.output_folder = DOWNLOAD_FOLDER / f'media_toolkit_{self.id}'
         self.options: dict[str, Any] = {}
 
         self.lock = threading.Lock()
