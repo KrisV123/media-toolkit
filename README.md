@@ -102,6 +102,8 @@ More about it in [Backend documentation](src/media_toolkit/backend/README.md).
 
 Provides the **terminal-based user interface** for more convenient interaction and presentation of task information. It is built using the `Textual` framework. UI components communicate through *Textual messages*, while interaction with the backend is handled through `TaskManager` and events defined in `EventBus`.
 
+More about components can be found at [Backend documentation](src/media_toolkit/backend/README.md) and [Frontend documentation](src/media_toolkit/frontend/README.md)
+
 ---
 
 ## Limitations
