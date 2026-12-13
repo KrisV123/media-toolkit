@@ -255,7 +255,7 @@ There are also other properties that provides read-only access to internal state
 
 - Returns task's current TaskState enum
 
-Task can also define its own methods, however frontend components must to able to cooporate with them. In the same manner, some frontend components can require to implements aditional methods, that are defined in their protocol. For example, frontend component is likely to be using get_current_video_progress(), because to its behaviour is currently related to all TUI objects. If method is not provided, Task have to use different, likely custom TUI object.
+Task can also define its own methods, however frontend components must to able to coaporate with them. In the same manner, some frontend components can require to implements aditional methods, that are defined in their protocol. For example, frontend component is likely to be using get_current_video_progress(), because to its behaviour is currently related all TUI objects. If method is not provided, Task have to use different, likely custom TUI object.
 
 ### Progress Reporting
 
