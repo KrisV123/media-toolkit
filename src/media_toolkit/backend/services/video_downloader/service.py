@@ -2,7 +2,8 @@ import yt_dlp #type:ignore
 from yt_dlp.postprocessor.embedthumbnail import EmbedThumbnailPP #type:ignore
 from yt_dlp.postprocessor.common import PostProcessor #type:ignore
 from yt_dlp.postprocessor.ffmpeg import FFmpegVideoConvertorPP, FFmpegPostProcessor, resolve_mapping #type:ignore
-from yt_dlp.utils import prepend_extension, replace_extension #type:ignore
+from yt_dlp.utils import DownloadError, prepend_extension, replace_extension #type:ignore
+from yt_dlp.networking.exceptions import HTTPError #type:ignore
 
 import os
 from typing import Any, cast
@@ -104,6 +105,17 @@ class VideoDownloader(YtDlpBase):
                 )
                 if self.format in YT_DLP_TUMBNAIL_SUPPORT:
                     ytd.add_post_processor(cast(PostProcessor, EmbedThumbnailPP(ytd)), when='post_process')
-                ytd.process_ie_result(deepcopy(info), download=True) #type:ignore
+
+                try:
+                    ytd.process_ie_result(deepcopy(info), download=True) #type:ignore
+                except DownloadError as e:
+                    original = e.exc_info[1] if e.exc_info else None
+                    is_403 = isinstance(original, HTTPError) and original.status == 403
+
+                    if self.is_playlist or not is_403:
+                        raise
+                    
+                    LOGGER.warning('Task {self.id} got HTTP 403, retrying with fresh metadata')
+                    ytd.download(self.url) #type:ignore
         finally:
             _CURRENT_DOWNLOAD.reset(tok)

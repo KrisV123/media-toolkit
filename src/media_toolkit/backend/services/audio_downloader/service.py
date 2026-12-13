@@ -6,8 +6,9 @@ from yt_dlp.postprocessor.embedthumbnail import EmbedThumbnailPP #type:ignore
 from yt_dlp.postprocessor.common import PostProcessor #type:ignore
 from yt_dlp.utils import ( #type:ignore
     prepend_extension, replace_extension, float_or_none,
-    PostProcessingError
+    PostProcessingError, DownloadError
 )
+from yt_dlp.networking.exceptions import HTTPError #type:ignore
 
 import os
 import time
@@ -20,6 +21,9 @@ from media_toolkit.type import DownloadInfo, FFMPEG_DIR, DENO_EXE
 from media_toolkit.backend.services.yt_dlp_base import YtDlpBase
 from media_toolkit.backend.services.type import ROUND_ABR_TOLERANCE, YT_DLP_TUMBNAIL_SUPPORT
 from media_toolkit.backend.yt_dlp_patch import _CURRENT_DOWNLOAD
+
+import logging
+LOGGER = logging.getLogger(__name__)
 
 _ACODECS = cast(dict[str, tuple[str, str | None, tuple[str, ...]]], ACODECS)
 _RESTRICT_TO = cast(Callable, getattr(PostProcessor, '_restrict_to'))
@@ -270,6 +274,17 @@ class AudioDownloader(YtDlpBase):
                 )
                 if self.format in YT_DLP_TUMBNAIL_SUPPORT:
                     ytd.add_post_processor(cast(PostProcessor, EmbedThumbnailPP(ytd)), when='post_process')
-                ytd.process_ie_result(deepcopy(info), download=True) #type:ignore
+
+                try:
+                    ytd.process_ie_result(deepcopy(info), download=True) #type:ignore
+                except DownloadError as e:
+                    original = e.exc_info[1] if e.exc_info else None
+                    is_403 = isinstance(original, HTTPError) and original.status == 403
+
+                    if self.is_playlist or not is_403:
+                        raise
+
+                    LOGGER.warning('Task {self.id} got HTTP 403, retrying with fresh metadata')
+                    ytd.download([self.url]) #type:ignore
         finally:
             _CURRENT_DOWNLOAD.reset(tok)
